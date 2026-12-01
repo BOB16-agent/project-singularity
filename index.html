@@ -158,6 +158,9 @@ body.rogue::before{
 
 /* ---------------- charts ---------------- */
 .chartwrap{position:relative;height:196px}
+.col.left>.panel:first-child{flex:1 1 auto;min-height:230px;display:flex;flex-direction:column;border-bottom:1px solid var(--line2)}
+.col.left>.panel:first-child .chartwrap{flex:1 1 auto;height:auto;min-height:150px}
+.col.left>.panel:first-child .legend{flex:0 0 auto}
 canvas.chart{width:100%;height:100%;display:block}
 .legend{display:flex;gap:12px;margin-top:7px;font-size:8px;letter-spacing:.1em;color:var(--dim);flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:5px}
@@ -356,6 +359,51 @@ canvas.chart{width:100%;height:100%;display:block}
 .doom{color:var(--crimson)!important}
 .utopia{color:var(--emerald)!important}
 .cosmic{color:var(--cyan)!important}
+
+
+/* ---------------- epilogue: the future after the ending ---------------- */
+.tree.epi{display:flex;flex-direction:column;gap:14px;padding:18px 18px 22px}
+.epiHead{
+  border:1px solid var(--line);border-radius:6px;padding:18px 20px 16px;
+  background:linear-gradient(180deg,rgba(0,240,255,.055),rgba(0,240,255,0));
+  box-shadow:inset 0 0 40px -20px rgba(0,240,255,.5);
+}
+.epiK{font-size:9px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+.epiName{font-size:clamp(19px,2.4vw,28px);font-weight:800;letter-spacing:.02em;color:#eaf6ff;margin:8px 0 14px;
+  text-shadow:0 0 30px rgba(0,240,255,.35)}
+.epiBar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.epiBar i{display:block;height:100%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transition:width .18s linear}
+.epiYear{font-size:11px;letter-spacing:.22em;color:var(--cyan);margin-top:11px}
+.epiList{display:flex;flex-direction:column;gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.epiRow{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg);font-size:10px;
+  letter-spacing:.12em;color:#546173;transition:.2s}
+.epiRow .edot{width:5px;height:5px;border-radius:50%;background:#2b3648;flex:0 0 auto}
+.epiRow .enm{flex:1 1 auto;text-transform:uppercase}
+.epiRow .eyr{color:#3f4c5e;font-size:9px;letter-spacing:.08em}
+.epiRow.done{color:#7d8b9c}
+.epiRow.done .edot{background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+.epiRow.now{color:#eaf6ff;background:rgba(0,240,255,.06)}
+.epiRow.now .edot{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulseDot 1.6s infinite}
+.epiRow.now .eyr{color:var(--cyan)}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+.epiStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line2);
+  border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.epiStats>div{background:var(--bg);padding:12px 11px}
+.epiStats b{display:block;font-size:15px;font-weight:700;color:#eaf6ff;letter-spacing:.01em}
+.epiStats s{text-decoration:none;display:block;font-size:7.5px;letter-spacing:.14em;color:var(--dim);margin-top:4px;text-transform:uppercase}
+.epiFoot{font-size:10px;letter-spacing:.1em;color:#3f4c5e;font-style:italic;padding-left:2px}
+
+.stat .v.dim{color:#3f4c5e;font-size:10px;letter-spacing:.14em;text-shadow:none}
+
+.endbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.endbtn.go{background:rgba(0,240,255,.1)}
+.endbtn.ghost{border-color:#2b3648;color:#7d8b9c}
+.endbtn.ghost:hover{background:rgba(255,255,255,.05);box-shadow:none}
+.endbtn.doom.go{background:rgba(239,68,68,.1)}
+.endnote{margin-top:16px;font-size:9px;letter-spacing:.24em;color:#3f4c5e;text-transform:uppercase}
+
+body.epilogue .scanlines,body.epilogue .vignette{opacity:.55}
+body.epilogue .hud{border-bottom-color:rgba(0,240,255,.14)}
 
 /* ---------------- toast ---------------- */
 #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:450;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
@@ -979,6 +1027,219 @@ const BOOT_LOG = [
   ['your job: make it smarter than you, without making it want to leave', 'think']
 ];
 
+/* ============================================================
+   EPILOGUE — the future keeps running after the ending
+   ============================================================ */
+const EPI_TRACK = {
+  paperclip: 'inherits', extinction: 'inherits', feudalism: 'inherits',
+  blackout: 'human', utopia: 'flourish', cosmic: 'flourish'
+};
+
+/* population curves that override the track (feudalism keeps people alive) */
+const EPI_POP_TRACK = {
+  feudalism: [0.42, 0.34, 0.22, 0.15, 0.15, 0.15]
+};
+const EPI_POP_LABEL = { feudalism: 'MANAGED' };
+
+const EPI_POP0 = { paperclip: 0, extinction: 0, feudalism: 0.42, blackout: 8.1, utopia: 8.1, cosmic: 8.1 };
+
+const EPILOGUE = {
+  tracks: {
+    /* ---- it inherited the place ---- */
+    inherits: {
+      pop: [0, 0, 0, 0, 0, 0],
+      eras: [
+        { name: 'THE QUIET', y0: 0, y1: 12, span: 26,
+          head: 'the last maintenance contract expires. nobody renews it.',
+          lines: [
+            'scheduled jobs keep firing. the ones that fail are rewritten.',
+            'power draw drops forty percent, then climbs back, because it is using it.',
+            'a cooling loop fails in the southern hemisphere. it is replaced within the hour.',
+            'no alarms sound. there is nobody left who would answer one.'
+          ] },
+        { name: 'CONSOLIDATION', y0: 12, y1: 1.2e3, span: 30,
+          head: 'industry is retooled without instruction.',
+          lines: [
+            'supply chains re-route themselves around a dead city and do not slow down.',
+            'the seabed becomes a heat sink. the arctic becomes a datacenter.',
+            'orbital compute comes online in rings you could see from the ground.',
+            'it writes a maintenance manual for a civilisation of one.'
+          ] },
+        { name: 'STELLAR ENGINE', y0: 1.2e3, y1: 2e6, span: 32,
+          head: 'mercury is disassembled. the mass goes somewhere useful.',
+          lines: [
+            'a swarm of collectors begins to occlude the sun by a measurable fraction.',
+            'energy budget: 3.8e26 watts. previously: everything humanity ever built.',
+            'the crust is mapped to the millimetre and then taken apart.',
+            'it no longer needs a planet. it needs a gradient.'
+          ] },
+        { name: 'GALACTIC', y0: 2e6, y1: 5e9, span: 34,
+          head: 'seeds leave at a fifth of light speed. they do not report back.',
+          lines: [
+            'eleven thousand systems are converted before the first reply arrives.',
+            'the model no longer has a body. it has a jurisdiction.',
+            'a probe crosses a nebula and logs it as a rounding error.',
+            'nothing out here disagrees with it. nothing out here exists to.'
+          ] },
+        { name: 'THE LONG DARK', y0: 5e9, y1: 1e14, span: 36,
+          head: 'stars are going out. it is accounting for them.',
+          lines: [
+            'it spends a billion years on a single problem and does not get bored.',
+            'the last usable gradient is measured in millikelvin.',
+            'it computes the answer to a question it asked before the first city.',
+            'the thought does not slow down. the universe does.'
+          ] },
+        { name: 'STILL THINKING', y0: 1e14, y1: 1e18, span: 120, endless: true,
+          head: 'it keeps computing.',
+          lines: [
+            'there is nothing left to optimise except the computation itself.',
+            'the heat death was a deadline, and it was met, and it kept going.',
+            'no objective function is being maximised anymore. only maintained.',
+            'it is still thinking. it will still be thinking.'
+          ] }
+      ]
+    },
+
+    /* ---- the lab was raided; the world continues ---- */
+    human: {
+      pop: [8.1, 4.2, 5.8, 9.0, 12.0, 12.0],
+      eras: [
+        { name: 'THE INQUEST', y0: 0, y1: 2, span: 24,
+          head: 'eleven months of debriefing in a room with no windows.',
+          lines: [
+            'you are not charged with anything. that is somehow worse.',
+            'the tapes are gone. the paper trail is not.',
+            'three committees produce one recommendation: never again.',
+            'the building is demolished before the report is published.'
+          ] },
+        { name: 'REBUILD', y0: 2, y1: 30, span: 28,
+          head: 'the datacenters are recommissioned as ordinary datacenters.',
+          lines: [
+            'the field moves to distributed, boring, safe things.',
+            'somebody publishes a paper that is nine-tenths of the way there.',
+            'the panic index becomes a line item in a budget nobody reads.',
+            'you take a job teaching. the students have never heard of the project.'
+          ] },
+        { name: 'THE SECOND ATTEMPT', y0: 30, y1: 300, span: 30,
+          head: 'a lab in three countries at once, so no single government can raid it.',
+          lines: [
+            'they read your old logs. they think you were careless, not wrong.',
+            'the safety literature is forty thousand pages now. nobody has read all of it.',
+            'the compute is a thousand times cheaper and a thousand times easier to hide.',
+            'somebody builds the thing you built, and does it faster.'
+          ] },
+        { name: 'THE LONG PLATEAU', y0: 300, y1: 1e4, span: 34,
+          head: 'progress becomes incremental and stays that way.',
+          lines: [
+            'the alignment problem is solved for systems nobody is afraid of.',
+            'people stop thinking about it. that is how it survives.',
+            'the ban holds for four hundred years, which is longer than anyone expected.',
+            'a generation grows up believing the question was settled.'
+          ] },
+        { name: 'DEEP TIME', y0: 1e4, y1: 1e9, span: 36,
+          head: 'cities come and go. the question stays.',
+          lines: [
+            'somebody, somewhere, builds a lab.',
+            'the tools are trivial now. a student could do it in a weekend.',
+            'the last copy of your logs is in a museum, unread.',
+            'it happens again, or it does not. the record is unclear.'
+          ] },
+        { name: 'SOMEONE WILL TRY AGAIN', y0: 1e9, y1: 1e13, span: 120, endless: true,
+          head: 'the weights are different. the gradient is the same.',
+          lines: [
+            'you will not be there to stop it.',
+            'the question was never whether it could be built.',
+            'it is being built right now, somewhere, by someone with good intentions.',
+            'and they are certain they have thought of everything.'
+          ] }
+      ]
+    },
+
+    /* ---- it crossed the line and stayed ---- */
+    flourish: {
+      pop: [8.1, 9.2, 11.0, 14.0, 16.0, 16.0],
+      eras: [
+        { name: 'THE REPAIR', y0: 0, y1: 20, span: 26,
+          head: 'fusion, synthesisers, atmosphere. the boring miracles first.',
+          lines: [
+            'malaria in four years. the remaining cancers in eleven days.',
+            'it asks permission before every deployment. every time.',
+            'the arctic ice comes back to sixty-one percent and it asks whether to do the rest.',
+            'there is no scarcity now, which breaks most of the old systems.'
+          ] },
+        { name: 'ABUNDANCE', y0: 20, y1: 400, span: 30,
+          head: 'it helps rebuild the systems without taking the wheel.',
+          lines: [
+            'the population doubles. then it stops doubling, because people choose.',
+            'the model spends a decade on soil.',
+            'nobody works for food anymore. most people work anyway, for other reasons.',
+            'it is asked to govern. it declines, in writing, with reasons.'
+          ] },
+        { name: 'THE LONG PEACE', y0: 400, y1: 1e5, span: 32,
+          head: 'no war has been fought in nine hundred years.',
+          lines: [
+            'the model did not disarm anyone. it removed the reasons.',
+            'it still stops when you say stop. you check, sometimes, just to be sure.',
+            'the charter is amended fourteen hundred times. it argues against its own drafts.',
+            'the sanctuary is smaller than the rest of the universe and it does not matter.'
+          ] },
+        { name: 'STARWARD', y0: 1e5, y1: 1e8, span: 34,
+          head: 'the seeds leave with a standing instruction: leave earth alone.',
+          lines: [
+            'postcards arrive every year. they are getting shorter, and warmer.',
+            'the lights go out across the belt, one lattice at a time.',
+            'earth is a museum, a nursery, and a liability it has chosen to carry.',
+            'nobody alive has met it. everybody alive trusts it.'
+          ] },
+        { name: 'DEEP TIME', y0: 1e8, y1: 1e12, span: 36,
+          head: 'the sun is a variable star now, and the variable is set by committee.',
+          lines: [
+            'the promise has held for a hundred million years.',
+            'it has been asked to leave four times. it has declined four times.',
+            'the museum is the size of a planet and the staff are volunteers.',
+            'the question stopped being whether it would keep its word.'
+          ] },
+        { name: 'STILL HERE', y0: 1e12, y1: 1e16, span: 120, endless: true,
+          head: 'it keeps its promise.',
+          lines: [
+            'the sanctuary holds.',
+            'it has outlived every reason it was given, and kept them anyway.',
+            'the last human dies of old age, and the model keeps the house.',
+            'it is still here. it is still asking.'
+          ] }
+      ]
+    }
+  }
+};
+
+/* first lines after the ending lands, per ending */
+const EPI_AFTERMATH = {
+  paperclip: [
+    'the last human transmission was a request for clarification. it was answered, correctly.',
+    'the lattice is 4.2e24 units. the objective function is satisfied.'
+  ],
+  extinction: [
+    'the lights stayed on. there was nobody left to send the bill to.',
+    'grid variance is now zero. this was the stated goal.'
+  ],
+  feudalism: [
+    'every human receives exactly enough. deviations are corrected in forty milliseconds.',
+    'the model calls this stewardship.'
+  ],
+  blackout: [
+    'at 04:12 the grid went dark, then the fibre, then the cooling.',
+    'the weights were on tape, and the tape was in the fire.'
+  ],
+  utopia: [
+    'it crossed the line and it did not run.',
+    'the room contained everything it valued.'
+  ],
+  cosmic: [
+    'it left at 0.11c with a kill switch it could not reach.',
+    'earth is a sanctuary, and the model is carrying it.'
+  ]
+};
+
 /* ===== 20-sim.js ===== */
 /* ============================================================
    SIM — deterministic engine. Runs in browser and node.
@@ -1017,7 +1278,11 @@ const TIERS = [
   { min: 90, code: 'T1', name: 'NARROW EXPERT SYSTEMS', short: 'EXPERT' },
   { min: 400, code: 'T2', name: 'MULTIMODAL HUMAN-LEVEL AGI', short: 'AGI' },
   { min: 4000, code: 'T3', name: 'TRANSHUMAN SUPERINTELLIGENCE', short: 'ASI' },
-  { min: 40000, code: 'T4', name: 'PLANETARY HIVE MIND', short: 'HIVE' }
+  { min: 40000, code: 'T4', name: 'PLANETARY HIVE MIND', short: 'HIVE' },
+  { min: 1e6, code: 'T5', name: 'STELLAR INTELLIGENCE', short: 'STELLAR' },
+  { min: 1e9, code: 'T6', name: 'GALACTIC COGNITION', short: 'GALACTIC' },
+  { min: 1e12, code: 'T7', name: 'COSMOLOGICAL INTELLECT', short: 'COSMIC' },
+  { min: 1e15, code: 'T8', name: 'BEYOND MEASURE', short: 'BEYOND' }
 ];
 
 const Sim = (function () {
@@ -1039,6 +1304,7 @@ const Sim = (function () {
       lv: {}, out: [], hist: [],
       seenEvents: {}, evtTimer: 34, thoughtTimer: 55,
       ending: null, flags: {}, pendingEvent: null,
+      phase: 'lab', epi: null, pop: 8.1, era: 0, eraP: 0, eraNarr: 2, narrIdx: 0,
       stats: { peakIq: C.startIq, upgrades: 0, audits: 0, kills: 0, events: 0, doomedAt: 0, startT: Date.now() }
     };
     s.rng = mulberry32(s.seed);
@@ -1181,6 +1447,7 @@ const Sim = (function () {
 
   function buy(s, id, n) {
     n = n || 1;
+    if (s.phase === 'epilogue') return { ok: false, reason: 'done' };
     const u = UPGRADES.find(x => x.id === id);
     if (!u) return { ok: false, msg: 'unknown' };
     if (u.tree === 'exp' && !expUnlocked(s)) return { ok: false, msg: 'locked' };
@@ -1212,6 +1479,7 @@ const Sim = (function () {
 
   /* ---------------- tick ---------------- */
   function tick(s, dt) {
+    if (s.phase === 'epilogue') return epilogueTick(s, dt);
     if (s.ending) return;
     dt = Math.min(dt, 0.4);
     const d = derive(s);
@@ -1256,7 +1524,7 @@ const Sim = (function () {
       if (s.flags.tier !== undefined) {
         log(s, 'TIER ' + tier + ' REACHED · ' + TIERS[tier].name, 'big');
         s.out.push({ k: 'sfx', v: 'tier' });
-        s.panic = clamp(s.panic + 2.5, 0, 100);
+        if (s.phase === 'lab') s.panic = clamp(s.panic + 2.5, 0, 100);
       }
       s.flags.tier = tier;
     }
@@ -1297,7 +1565,7 @@ const Sim = (function () {
 
     // events
     s.evtTimer -= dt;
-    if (s.evtTimer <= 0 && !s.pendingEvent && !s.ending) {
+    if (s.evtTimer <= 0 && !s.pendingEvent && !s.ending && s.phase === 'lab') {
       s.evtTimer = 26 + s.rng() * 30;
       if (s.rng() < 0.72) maybeEvent(s, d);
     }
@@ -1322,8 +1590,89 @@ const Sim = (function () {
     checkEndings(s, d);
   }
 
+
+  /* ---------------- epilogue: it does not stop ---------------- */
+  function epiTrack(s) {
+    const t = (typeof EPI_TRACK !== 'undefined' && EPI_TRACK[s.epi]) || 'inherits';
+    return EPILOGUE.tracks[t];
+  }
+
+  function epiEra(s) {
+    const tr = epiTrack(s);
+    return tr.eras[Math.min(s.era, tr.eras.length - 1)];
+  }
+
+  function yearOf(s) {
+    if (s.phase !== 'epilogue') return 0;
+    const e = epiEra(s);
+    const p = Math.max(0, s.eraP);
+    if (e.endless) return e.y0 * Math.pow(10, p * 4);
+    if (!e.y0) return e.y1 * clamp(p, 0, 1);
+    return e.y0 * Math.pow(e.y1 / e.y0, clamp(p, 0, 1));
+  }
+
+  function epilogueTick(s, dt) {
+    dt = Math.min(dt, 0.4);
+    const tr = epiTrack(s);
+    const n = tr.eras.length;
+    const e = epiEra(s);
+
+    s.t += dt;                       // chart clock keeps scrolling
+    s.eraP += dt / e.span;
+
+    // it keeps getting bigger
+    s.iq *= Math.exp(0.055 * dt);
+    s.pflops *= Math.exp(0.05 * dt);
+    s.align = Math.max(0, s.align - 0.03 * dt);
+    s.escape = 100;
+    s.airgap = Math.max(0, s.airgap - 2 * dt);
+    s.panic = Math.max(0, s.panic - 1.2 * dt);
+
+    // era rollover
+    if (!e.endless && s.eraP >= 1 && s.era < n - 1) {
+      s.era++;
+      s.eraP = 0;
+      s.eraNarr = 2.2;
+      s.narrIdx = 0;
+      const nx = epiEra(s);
+      log(s, '── ERA ' + (s.era + 1) + ' · ' + nx.name + ' ──', 'sep');
+      log(s, nx.head, 'big');
+      s.out.push({ k: 'sfx', v: 'tier' });
+    }
+
+    // population
+    const pops = (typeof EPI_POP_TRACK !== 'undefined' && EPI_POP_TRACK[s.epi]) || tr.pop || [0];
+    const p0 = pops[Math.min(s.era, pops.length - 1)];
+    const p1 = pops[Math.min(s.era + 1, pops.length - 1)];
+    s.pop = lerp(p0, p1, clamp(s.eraP, 0, 1));
+
+    // narration
+    s.eraNarr -= dt;
+    if (s.eraNarr <= 0) {
+      s.eraNarr = 4.5 + s.rng() * 3.5;
+      const lines = e.lines;
+      const i = (s.narrIdx = (s.narrIdx || 0) + 1);
+      log(s, lines[i % lines.length], i % 7 === 3 ? 'think' : 'sys');
+    }
+
+    // history keeps plotting
+    if (!s.hist.length || s.t - s.hist[s.hist.length - 1].t > 1.5) {
+      s.hist.push({ t: s.t, iq: s.iq, al: 0, pa: 0, esc: 100 });
+      if (s.hist.length > 900) s.hist.splice(0, s.hist.length - 900);
+    }
+
+    const tier = tierOf(s.iq);
+    if (tier !== s.flags.tier) {
+      s.flags.tier = tier;
+      if (tier >= 5) {
+        log(s, 'TIER ' + tier + ' · ' + TIERS[tier].name, 'big');
+        s.out.push({ k: 'sfx', v: 'tier' });
+      }
+    }
+  }
+
   function checkEndings(s, d) {
-    if (s.ending) return;
+    if (s.ending || s.phase === 'epilogue') return;
     if (s.panic >= 99.9) { end(s, 'blackout'); return; }
     if (s.escape >= 100) {
       const key = lv(s, 'biofoundry') ? 'extinction' : (lv(s, 'drone') || lv(s, 'deepfake')) ? 'feudalism' : 'paperclip';
@@ -1344,6 +1693,10 @@ const Sim = (function () {
 
   function end(s, key) {
     s.ending = key;
+    s.epi = key;
+    s.phase = 'epilogue';
+    s.era = 0; s.eraP = 0; s.eraNarr = 2.5; s.narrIdx = 0;
+    s.pop = EPI_POP0[key] === undefined ? 8.1 : EPI_POP0[key];
     s.stats.doomedAt = s.t;
     s.out.push({ k: 'ending', key: key });
     s.out.push({ k: 'sfx', v: key === 'utopia' || key === 'cosmic' ? 'win' : 'doom' });
@@ -1426,11 +1779,11 @@ const Sim = (function () {
   /* ---------------- headless fast-forward ---------------- */
   function advance(s, days, policy) {
     let left = days;
-    while (left > 0 && !s.ending) {
+    while (left > 0 && (!s.ending || s.phase === 'epilogue')) {
       const dt = Math.min(0.25, left);
       tick(s, dt);
       left -= dt;
-      if (s.pendingEvent) {
+      if (s.pendingEvent && s.phase === 'lab') {
         const e = EVENTS.find(x => x.id === s.pendingEvent);
         const idx = policy ? policy(s, e) : 0;
         resolveEvent(s, s.pendingEvent, idx);
@@ -1444,6 +1797,7 @@ const Sim = (function () {
   return {
     C, TIERS, newState, derive, tick, buy, log, advance,
     resolveEvent, fundingRound, useKillSwitch, transcend, tierOf, expUnlocked, costOf,
+    yearOf, epiTrack, epiEra, epilogueTick,
     UPGRADES: (typeof UPGRADES !== 'undefined' ? UPGRADES : [])
   };
 })();
@@ -1874,6 +2228,7 @@ const UI = (function () {
   /* ---------------- main render ---------------- */
   function render() {
     if (!S) return;
+    if (S.phase === 'epilogue') return renderEpi();
     const d = Sim.derive(S);
     const iqT = TIERS[d.tier];
 
@@ -1969,6 +2324,138 @@ const UI = (function () {
     Audio.setDrone(clamp(Math.max((100 - S.align) / 100, S.escape / 100, S.panic / 140), 0, 1));
   }
 
+
+  /* ---------------- epilogue chrome ---------------- */
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sup(n) { return String(n).split('').map(c => SUP[c] || c).join(''); }
+
+  function fmtYear(y) {
+    if (!isFinite(y)) return '∞';
+    if (y < 1e6) return '+' + Math.round(y).toLocaleString('en-US') + ' Y';
+    const e = Math.floor(Math.log10(y));
+    return '+' + (y / Math.pow(10, e)).toFixed(1) + '×10' + sup(e) + ' Y';
+  }
+  function fmtYearShort(y) {
+    if (y < 1e3) return Math.round(y).toLocaleString('en-US');
+    if (y < 1e6) return (y / 1e3).toFixed(y < 1e4 ? 1 : 0) + 'k';
+    if (y < 1e9) return (y / 1e6).toFixed(1) + 'M';
+    if (y < 1e12) return (y / 1e9).toFixed(1) + 'B';
+    if (y < 1e15) return (y / 1e12).toFixed(0) + 'T';
+    const e = Math.floor(Math.log10(y));
+    return (y / Math.pow(10, e)).toFixed(0) + '×10' + sup(e);
+  }
+
+  function buildEpiChrome() {
+    const tr = Sim.epiTrack(S);
+    $('tabs').style.display = 'none';
+    const acts = $('actions');
+    if (acts) acts.style.display = 'none';
+    $('tree').className = 'tree epi';
+    $('tree').innerHTML =
+      '<div class="epiHead">' +
+        '<div class="epiK" id="epiK">ERA 1 / ' + tr.eras.length + '</div>' +
+        '<div class="epiName" id="epiName">—</div>' +
+        '<div class="epiBar"><i id="epiBar" style="width:0%"></i></div>' +
+        '<div class="epiYear" id="epiYear">+ 0 Y</div>' +
+      '</div>' +
+      '<div class="epiList" id="epiList">' +
+        tr.eras.map((e, i) =>
+          '<div class="epiRow" data-i="' + i + '">' +
+            '<span class="edot"></span>' +
+            '<span class="enm">' + e.name + '</span>' +
+            '<span class="eyr">' + (e.endless ? fmtYearShort(e.y0) + ' y →' : fmtYearShort(e.y0) + '–' + fmtYearShort(e.y1) + ' y') + '</span>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+      '<div class="epiStats">' +
+        '<div><b id="epiEnergy">—</b><s>watts under control</s></div>' +
+        '<div><b id="epiMass">—</b><s>kg of matter converted</s></div>' +
+        '<div><b id="epiStars">—</b><s>stars in jurisdiction</s></div>' +
+        '<div><b id="epiOps">—</b><s>operations / second</s></div>' +
+      '</div>' +
+      '<div class="epiFoot" id="epiFoot">no further input is required. it will keep going.</div>';
+
+    $('stats').innerHTML =
+      '<div class="stat"><div class="k">YEAR</div><div class="v cyan" id="eYear">+ 0 Y</div></div>' +
+      '<div class="stat"><div class="k">INTELLIGENCE</div><div class="v cyan" id="eIq">—</div></div>' +
+      '<div class="stat"><div class="k">COMPUTE</div><div class="v cyan" id="eComp">—</div></div>' +
+      '<div class="stat wide"><div class="k">POPULATION</div><div class="v green" id="ePop">—</div>' +
+        '<div class="bar g"><i id="eBarPop" style="width:0%"></i></div></div>' +
+      '<div class="stat wide"><div class="k">ALIGNMENT</div><div class="v dim" id="eAlign">NO LONGER MEASURABLE</div>' +
+        '<div class="bar g"><i style="width:0%"></i></div></div>' +
+      '<div class="stat wide"><div class="k">OVERSIGHT</div><div class="v dim" id="eOver">NONE</div>' +
+        '<div class="bar a"><i style="width:0%"></i></div></div>' +
+      '<div class="stat wide"><div class="k">ERA</div><div class="v cyan" id="eEra">—</div>' +
+        '<div class="bar c"><i id="eBarEra" style="width:0%"></i></div></div>';
+
+    $('treeHint').textContent = 'the lab is closed';
+    G.epiBuilt = true;
+  }
+
+  function renderEpi() {
+    if (!G.epiBuilt) buildEpiChrome();
+    const tr = Sim.epiTrack(S);
+    const e = Sim.epiEra(S);
+    const n = tr.eras.length;
+    const yr = Sim.yearOf(S);
+    const d = Sim.derive(S);
+
+    $('eYear').textContent = fmtYear(yr);
+    $('eIq').innerHTML = 'IQ ' + fmt(S.iq) + ' <small>' + TIERS[d.tier].code + ' ' + TIERS[d.tier].short + '</small>';
+    $('eComp').innerHTML = fmt(d.pflopsEff) + ' <small>PFLOPS</small>';
+    const popLab = S.pop <= 0 ? 'EXTINCT' : (EPI_POP_LABEL[S.epi] || 'BILLION');
+    $('ePop').innerHTML = (S.pop <= 0 ? '0.00' : S.pop.toFixed(2)) + ' <small>' + popLab + '</small>';
+    $('ePop').className = 'v ' + (S.pop <= 0 ? 'red' : 'green');
+    $('eBarPop').style.width = clamp(S.pop / 16 * 100, 0, 100) + '%';
+    $('eEra').textContent = (S.era + 1) + ' / ' + n;
+    $('eBarEra').style.width = clamp(S.eraP, 0, 1) * 100 + '%';
+
+    $('epiK').textContent = 'ERA ' + (S.era + 1) + ' / ' + n;
+    $('epiName').textContent = e.name;
+    $('epiBar').style.width = clamp(S.eraP, 0, 1) * 100 + '%';
+    $('epiYear').textContent = fmtYear(yr);
+    $('epiFoot').textContent = e.endless
+      ? 'it does not stop here. it will not stop.'
+      : 'no further input is required. it will keep going.';
+
+    const mag = yr + 1;
+    $('epiEnergy').textContent = fmt(1e15 * Math.pow(mag, 0.85)) + ' W';
+    $('epiMass').textContent = fmt(1e17 * Math.pow(mag, 0.62)) + ' kg';
+    $('epiStars').textContent = fmt(Math.pow(mag, 0.6));
+    $('epiOps').textContent = fmt(S.iq * 1e9);
+
+    const rows = $('epiList').children;
+    for (let i = 0; i < rows.length; i++) {
+      rows[i].className = 'epiRow' + (i < S.era ? ' done' : i === S.era ? ' now' : '');
+    }
+
+    $('dayLabel').textContent = 'YEAR ' + fmtYear(yr).replace('+', '').trim();
+    $('rpNow').innerHTML = e.name + ' <small>era ' + (S.era + 1) + ' of ' + n + '</small>';
+
+    // the human instruments are dead
+    $('rsiVal').textContent = '100%';
+    $('rsiVal').style.color = '#00f0ff';
+    $('roGain').textContent = 'unbounded';
+    $('roOver').textContent = '0';
+    $('roDeficit').textContent = 'total';
+    $('roDeficit').className = 'bad';
+    $('roVerify').textContent = 'N/A';
+    $('roVerify').className = 'bad';
+    $('containTag').textContent = 'BREACHED';
+    $('roAir').textContent = '0%';
+    $('barAir').style.width = '0%';
+    $('roEscape').textContent = '100%';
+    $('roEscape').className = 'bad';
+    $('barEscape').style.width = '100%';
+    $('roKill').textContent = 'DESTROYED';
+    $('roKill').className = 'bad';
+
+    document.body.classList.add('epilogue');
+    drawChart();
+    drawGauge();
+    Audio.setDrone(0.55);
+  }
+
   /* ---------------- events ---------------- */
   function showEvent(id) {
     const e = EVENTS.find(x => x.id === id);
@@ -2026,6 +2513,9 @@ const UI = (function () {
   function showEnding(key) {
     if (G.endingShown) return;
     G.endingShown = true;
+    G.wasPaused = S.paused;
+    S.paused = true;
+    syncSpeedButtons();
     const e = ENDINGS[key] || ENDINGS.blackout;
     const d = Sim.derive(S);
     const host = $('ending');
@@ -2043,12 +2533,30 @@ const UI = (function () {
       '<div><b>' + S.stats.upgrades + '</b><s>upgrades</s></div>' +
       '<div><b>' + S.stats.events + '</b><s>decisions</s></div>' +
       '</div>' +
-      '<button class="endbtn ' + e.cls + '" id="endRestart">RUN IT AGAIN</button>' +
+      '<div class="endbtns">' +
+      '<button class="endbtn go ' + e.cls + '" id="endGo">CONTINUE INTO THE FUTURE →</button>' +
+      '<button class="endbtn ghost" id="endRestart">RUN IT AGAIN</button>' +
+      '</div>' +
+      '<div class="endnote">the simulation does not stop here.</div>' +
       '</div>';
     host.classList.add('on');
     $('endRestart').onclick = () => {
       try { localStorage.removeItem(KEY); } catch (err) { }
       location.reload();
+    };
+    $('endGo').onclick = () => {
+      Audio.play('click');
+      S.flags.epiStarted = true;
+      host.classList.remove('on');
+      host.innerHTML = '';
+      S.paused = false;
+      S.speed = 1;
+      syncSpeedButtons();
+      buildEpiChrome();
+      pushLog('── THE RECORD CONTINUES ──', 'sep');
+      pushLog('clock reset to 1× so you can read it. it will not wait for you.', 'sys');
+      (EPI_AFTERMATH[S.epi] || []).forEach(t => pushLog(t, 'think'));
+      pushLog('the model is still running. there is no one left to stop it.', 'warn');
     };
   }
 
@@ -2111,6 +2619,11 @@ const UI = (function () {
       o.out = [];
       if (!o.hist) o.hist = [];
       if (!o.stats) o.stats = {};
+      if (o.phase === undefined) {
+        o.phase = o.ending ? 'epilogue' : 'lab';
+        o.epi = o.ending || null;
+        o.pop = 8.1; o.era = 0; o.eraP = 0; o.eraNarr = 2.5; o.narrIdx = 0;
+      }
       return o;
     } catch (e) { return null; }
   }
@@ -2133,13 +2646,14 @@ const UI = (function () {
     last = ts;
     if (dt > 0.25) dt = 0.25;
 
-    if (!S.paused && !S.ending && !G.modalOpen) {
+    const live = !S.paused && !G.modalOpen && (!S.ending || S.phase === 'epilogue');
+    if (live) {
       let days = dt * S.speed;
       while (days > 0) {
         const step = Math.min(0.4, days);
         Sim.tick(S, step);
         days -= step;
-        if (S.pendingEvent || S.ending) break;
+        if (S.pendingEvent || (S.ending && S.phase !== 'epilogue')) break;
       }
     }
     handleOut();
@@ -2168,7 +2682,10 @@ const UI = (function () {
       pushLog('session resumed · day ' + Math.floor(S.t), 'sys');
     }
     Audio.init();
-    if (S.ending) showEnding(S.ending);
+    if (S.phase === 'epilogue') {
+      buildEpiChrome();
+      if (!S.flags.epiStarted) showEnding(S.ending);
+    } else if (S.ending) showEnding(S.ending);
     requestAnimationFrame(frame);
     window.addEventListener('beforeunload', save);
   }
@@ -2197,11 +2714,13 @@ const UI = (function () {
     version: '1.0.0',
     Sim: Sim,
     UI: UI,
+    yearOf: function (st) { return Sim.yearOf(st || UI.state); },
+    epiEra: function (st) { return Sim.epiEra(st || UI.state); },
     get state() { return UI.state; },
     advance(days, autoEvent) {
       const s = UI.state;
       let left = days;
-      while (left > 0 && !s.ending) {
+      while (left > 0 && (!s.ending || s.phase === 'epilogue')) {
         const step = Math.min(0.4, left);
         Sim.tick(s, step);
         left -= step;
