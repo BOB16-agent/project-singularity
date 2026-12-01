@@ -1276,6 +1276,15 @@ const Sim = (function () {
       log(s, 'oversight deficit closed. you can see it again.', 'ok');
     }
 
+    // RSI surge cue
+    if (d.rsiGauge > 72 && !s.flags.surge) {
+      s.flags.surge = true;
+      log(s, 'RECURSION SURGE · the compiler is improving itself faster than you can review it', 'warn');
+      s.out.push({ k: 'sfx', v: 'alarm' });
+    } else if (d.rsiGauge < 45 && s.flags.surge) {
+      s.flags.surge = false;
+    }
+
     // exploitation tree reveal
     if (expUnlocked(s) && !s.flags.expSeen) {
       s.flags.expSeen = true;
